@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: jcoin-postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    environment:
+      - POSTGRES_USER=jcoin_user
+      - POSTGRES_PASSWORD=jcoin_pass
+      - POSTGRES_DB=jcoin_wallet_db
+
+  redis:
+    image: redis:alpine
+    container_name: jcoin-redis
+    ports:
+      - "6379:6379"
+
+volumes:
+  postgres_data:
