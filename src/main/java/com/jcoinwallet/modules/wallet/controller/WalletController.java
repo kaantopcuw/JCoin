@@ -1,9 +1,6 @@
 package com.jcoinwallet.modules.wallet.controller;
 
-import com.jcoinwallet.modules.wallet.dto.CreateWalletRequest;
-import com.jcoinwallet.modules.wallet.dto.DepositRequest;
-import com.jcoinwallet.modules.wallet.dto.TransferRequest;
-import com.jcoinwallet.modules.wallet.dto.WalletDTO;
+import com.jcoinwallet.modules.wallet.dto.*;
 import com.jcoinwallet.modules.wallet.service.WalletService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -42,5 +39,10 @@ public class WalletController {
     public ResponseEntity<String> transfer(@Valid @RequestBody TransferRequest transferRequest) {
         walletService.transfer(transferRequest);
         return ResponseEntity.ok("Transfer successful");
+    }
+
+    @GetMapping("/{walletId}/transactions")
+    public ResponseEntity<List<TransactionHistoryDTO>> getTransactionHistory(@PathVariable Long walletId) {
+        return ResponseEntity.ok(walletService.getTransactionHistory(walletId));
     }
 }

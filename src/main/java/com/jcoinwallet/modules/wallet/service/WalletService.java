@@ -5,10 +5,7 @@ import com.jcoinwallet.core.entity.TransactionType;
 import com.jcoinwallet.core.entity.User;
 import com.jcoinwallet.core.entity.Wallet;
 import com.jcoinwallet.core.repository.UserRepository;
-import com.jcoinwallet.modules.wallet.dto.CreateWalletRequest;
-import com.jcoinwallet.modules.wallet.dto.DepositRequest;
-import com.jcoinwallet.modules.wallet.dto.TransferRequest;
-import com.jcoinwallet.modules.wallet.dto.WalletDTO;
+import com.jcoinwallet.modules.wallet.dto.*;
 import com.jcoinwallet.modules.wallet.repository.TransactionRepository;
 import com.jcoinwallet.modules.wallet.repository.WalletRepository;
 import jakarta.transaction.Transactional;
@@ -121,5 +118,27 @@ public class WalletService {
         transaction.setDescription(transferRequest.getDescription());
 
         transactionRepository.save(transaction);
+    }
+
+    public List<TransactionHistoryDTO> getTransactionHistory(Long walletId) {
+        User currentUser = getCurrentUser();
+
+        Wallet wallet = walletRepository.findById(walletId)
+                .orElseThrow(() -> new RuntimeException("Cüzdan bulunamadı"));
+
+        if (!wallet.getUser().getId().equals(currentUser.getId())) {
+            throw new RuntimeException("Bu cüzdanın hareketlerini görme yetkiniz yok!");
+        }
+
+        List<Transaction> transactions = transactionRepository.findByFromWalletIdOrToWalletIdOrderByCreatedAtDesc(walletId, walletId);
+
+        return transactions.stream().map(transaction -> new TransactionHistoryDTO(transaction.getReferanceNumber(),
+                transaction.getAmount(),
+                transaction.getType(),
+                transaction.getCreatedAt(),
+                transaction.getDescription(),
+                transaction.getFromWallet() != null ? transaction.getFromWallet().getId() : null,
+                transaction.getToWallet() != null ? transaction.getToWallet().getId() : null
+        )).toList();
     }
 }
