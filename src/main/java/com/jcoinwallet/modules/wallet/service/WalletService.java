@@ -7,6 +7,7 @@ import com.jcoinwallet.core.entity.Wallet;
 import com.jcoinwallet.core.repository.UserRepository;
 import com.jcoinwallet.modules.wallet.dto.CreateWalletRequest;
 import com.jcoinwallet.modules.wallet.dto.DepositRequest;
+import com.jcoinwallet.modules.wallet.dto.TransferRequest;
 import com.jcoinwallet.modules.wallet.dto.WalletDTO;
 import com.jcoinwallet.modules.wallet.repository.TransactionRepository;
 import com.jcoinwallet.modules.wallet.repository.WalletRepository;
@@ -76,5 +77,49 @@ public class WalletService {
         transactionRepository.save(transaction);
 
         return new WalletDTO(wallet.getId(), wallet.getCurrency(), wallet.getBalance());
+    }
+
+    @Transactional
+    public void transfer(TransferRequest transferRequest) {
+        if (transferRequest.getFromWalletId().equals(transferRequest.getToWalletId())) {
+            throw new RuntimeException("You can't transfer to the same wallet");
+        }
+
+        User user = getCurrentUser();
+        Wallet fromWallet;
+        Wallet toWallet;
+
+        if (transferRequest.getFromWalletId() < transferRequest.getToWalletId()) {
+            fromWallet = walletRepository.findByIdWithLock(transferRequest.getFromWalletId()).orElseThrow(() -> new RuntimeException("Wallet not found"));
+            toWallet = walletRepository.findByIdWithLock(transferRequest.getToWalletId()).orElseThrow(() -> new RuntimeException("Wallet not found"));
+        } else {
+            toWallet = walletRepository.findByIdWithLock(transferRequest.getToWalletId()).orElseThrow(() -> new RuntimeException("Wallet not found"));
+            fromWallet = walletRepository.findByIdWithLock(transferRequest.getFromWalletId()).orElseThrow(() -> new RuntimeException("Wallet not found"));
+        }
+
+        if (!fromWallet.getUser().getId().equals(user.getId())) {
+            throw new RuntimeException("You can't transfer from this wallet");
+        }
+        if (fromWallet.getBalance().compareTo(transferRequest.getAmount()) < 0) {
+            throw new RuntimeException("Insufficient balance");
+        }
+        if (fromWallet.getCurrency() != toWallet.getCurrency()) {
+            throw new RuntimeException("You can't transfer between different currencies");
+        }
+
+        fromWallet.setBalance(fromWallet.getBalance().subtract(transferRequest.getAmount()));
+        toWallet.setBalance(toWallet.getBalance().add(transferRequest.getAmount()));
+        walletRepository.save(fromWallet);
+        walletRepository.save(toWallet);
+
+        Transaction transaction = new Transaction();
+        transaction.setAmount(transferRequest.getAmount());
+        transaction.setReferanceNumber(UUID.randomUUID().toString());
+        transaction.setType(TransactionType.TRANSFER);
+        transaction.setFromWallet(fromWallet);
+        transaction.setToWallet(toWallet);
+        transaction.setDescription(transferRequest.getDescription());
+
+        transactionRepository.save(transaction);
     }
 }

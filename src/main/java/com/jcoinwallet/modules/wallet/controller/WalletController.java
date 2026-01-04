@@ -2,6 +2,7 @@ package com.jcoinwallet.modules.wallet.controller;
 
 import com.jcoinwallet.modules.wallet.dto.CreateWalletRequest;
 import com.jcoinwallet.modules.wallet.dto.DepositRequest;
+import com.jcoinwallet.modules.wallet.dto.TransferRequest;
 import com.jcoinwallet.modules.wallet.dto.WalletDTO;
 import com.jcoinwallet.modules.wallet.service.WalletService;
 import jakarta.validation.Valid;
@@ -35,5 +36,11 @@ public class WalletController {
     @PostMapping("/deposit")
     public ResponseEntity<WalletDTO> deposit(@Valid @RequestBody DepositRequest depositRequest) {
         return ResponseEntity.ok(walletService.deposit(depositRequest));
+    }
+
+    @PostMapping("/transfer")
+    public ResponseEntity<String> transfer(@Valid @RequestBody TransferRequest transferRequest) {
+        walletService.transfer(transferRequest);
+        return ResponseEntity.ok("Transfer successful");
     }
 }
