@@ -27,11 +27,3 @@ public class Wallet extends BaseEntity {
     @Column(nullable = false)
     private BigDecimal balance = BigDecimal.ZERO;
 }
-
-enum CurrencyType {
-    TRY,
-    USD,
-    EUR,
-    GBP,
-    JPY
-}

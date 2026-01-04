@@ -35,6 +35,3 @@ public class Transaction extends BaseEntity {
     private String description;
 }
 
-enum TransactionType {
-    DEPOSIT, WITHDRAWAL, TRANSFER
-}
