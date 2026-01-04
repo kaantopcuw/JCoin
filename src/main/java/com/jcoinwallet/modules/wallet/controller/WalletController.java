@@ -3,6 +3,7 @@ package com.jcoinwallet.modules.wallet.controller;
 import com.jcoinwallet.modules.wallet.dto.*;
 import com.jcoinwallet.modules.wallet.service.WalletService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -42,7 +43,7 @@ public class WalletController {
     }
 
     @GetMapping("/{walletId}/transactions")
-    public ResponseEntity<List<TransactionHistoryDTO>> getTransactionHistory(@PathVariable Long walletId, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
+    public ResponseEntity<Page<TransactionHistoryDTO>> getTransactionHistory(@PathVariable Long walletId, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
         return ResponseEntity.ok(walletService.getTransactionHistory(walletId, page, size));
     }
 }

@@ -13,11 +13,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -39,7 +37,7 @@ public class WalletService {
         return userRepository.findByEmail(SecurityContextHolder.getContext().getAuthentication().getName()).orElseThrow(() -> new RuntimeException("User not found"));
     }
 
-    public WalletDTO createWallet(CreateWalletRequest createWalletRequest){
+    public WalletDTO createWallet(CreateWalletRequest createWalletRequest) {
         User user = getCurrentUser();
         Wallet wallet = new Wallet();
         wallet.setUser(user);
@@ -124,7 +122,7 @@ public class WalletService {
         transactionRepository.save(transaction);
     }
 
-    public List<TransactionHistoryDTO> getTransactionHistory(Long walletId, int page, int size) {
+    public Page<TransactionHistoryDTO> getTransactionHistory(Long walletId, int page, int size) {
         User currentUser = getCurrentUser();
 
         Wallet wallet = walletRepository.findById(walletId)
@@ -144,6 +142,6 @@ public class WalletService {
                 transaction.getDescription(),
                 transaction.getFromWallet() != null ? transaction.getFromWallet().getId() : null,
                 transaction.getToWallet() != null ? transaction.getToWallet().getId() : null
-        )).toList();
+        ));
     }
 }
