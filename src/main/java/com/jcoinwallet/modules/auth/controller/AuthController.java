@@ -18,10 +18,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.context.SecurityContextHolderStrategy;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -55,6 +52,13 @@ public class AuthController {
 
         User user = authService.findUserByEmail(loginRequest.getEmail());
         return ResponseEntity.ok(new AuthResponse("Login successful", user.getId().toString(), user.getName()));
+    }
+
+    @GetMapping("/logout")
+    public ResponseEntity<String> logout(HttpServletRequest request, HttpServletResponse response) {
+        SecurityContext context = securityContextHolderStrategy.createEmptyContext();
+        securityContextRepository.saveContext(context, request, response);
+        return ResponseEntity.ok("Logout successful");
     }
 
 
