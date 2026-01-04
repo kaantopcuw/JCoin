@@ -42,7 +42,7 @@ public class WalletController {
     }
 
     @GetMapping("/{walletId}/transactions")
-    public ResponseEntity<List<TransactionHistoryDTO>> getTransactionHistory(@PathVariable Long walletId) {
-        return ResponseEntity.ok(walletService.getTransactionHistory(walletId));
+    public ResponseEntity<List<TransactionHistoryDTO>> getTransactionHistory(@PathVariable Long walletId, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(walletService.getTransactionHistory(walletId, page, size));
     }
 }

@@ -9,6 +9,10 @@ import com.jcoinwallet.modules.wallet.dto.*;
 import com.jcoinwallet.modules.wallet.repository.TransactionRepository;
 import com.jcoinwallet.modules.wallet.repository.WalletRepository;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -120,7 +124,7 @@ public class WalletService {
         transactionRepository.save(transaction);
     }
 
-    public List<TransactionHistoryDTO> getTransactionHistory(Long walletId) {
+    public List<TransactionHistoryDTO> getTransactionHistory(Long walletId, int page, int size) {
         User currentUser = getCurrentUser();
 
         Wallet wallet = walletRepository.findById(walletId)
@@ -130,9 +134,10 @@ public class WalletService {
             throw new RuntimeException("Bu cüzdanın hareketlerini görme yetkiniz yok!");
         }
 
-        List<Transaction> transactions = transactionRepository.findByFromWalletIdOrToWalletIdOrderByCreatedAtDesc(walletId, walletId);
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        Page<Transaction> transactions = transactionRepository.findByFromWalletIdOrToWalletId(walletId, walletId, pageable);
 
-        return transactions.stream().map(transaction -> new TransactionHistoryDTO(transaction.getReferanceNumber(),
+        return transactions.map(transaction -> new TransactionHistoryDTO(transaction.getReferanceNumber(),
                 transaction.getAmount(),
                 transaction.getType(),
                 transaction.getCreatedAt(),
